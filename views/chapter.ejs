@@ -1,0 +1,143 @@
+<%- include('partials/header', { pageTitle: chapter.name }) %>
+
+<div class="breadcrumb mb-1">
+  <a href="/">Home</a> &gt; <span><%= chapter.name %></span>
+</div>
+
+<div class="page-header flex flex-between flex-wrap gap-1 mb-2">
+  <h1 class="page-title"><%= chapter.name %></h1>
+  <details class="overflow-menu">
+    <summary aria-label="Chapter options for <%= chapter.name %>">
+      <span aria-hidden="true">•••</span>
+    </summary>
+    <div class="overflow-menu-panel">
+      <button class="overflow-menu-action" data-toggle="renameChapterForm" type="button">Rename chapter</button>
+      <form action="/chapters/<%= chapter.id %>/delete" method="POST">
+        <button type="submit" class="overflow-menu-action overflow-menu-danger" onclick="return confirm('Are you sure you want to delete this chapter and all its materials?')">Delete chapter</button>
+      </form>
+    </div>
+  </details>
+</div>
+
+<div id="renameChapterForm" class="toggleable mb-2">
+  <form action="/chapters/<%= chapter.id %>/rename" method="POST" class="form-inline">
+    <div class="form-group mb-0 flex-grow">
+      <input type="text" name="name" class="form-input" value="<%= chapter.name %>" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Save</button>
+  </form>
+</div>
+
+<section class="mb-2">
+  <form action="/chapters/<%= chapter.id %>" method="GET" class="form-inline flex-wrap gap-1">
+    <div class="form-group mb-0 flex-grow">
+      <input type="text" name="search" id="searchInput" class="form-input" placeholder="Search materials..." value="<%= typeof search !== 'undefined' ? search : '' %>">
+    </div>
+    <div class="form-group mb-0">
+      <select name="sort" class="form-select">
+        <option value="date" <%= typeof sort !== 'undefined' && (sort === 'date' || sort === 'Date' || sort === 'upload_date') ? 'selected' : '' %>>Date</option>
+        <option value="title" <%= typeof sort !== 'undefined' && (sort === 'title' || sort === 'Title') ? 'selected' : '' %>>Title</option>
+        <option value="status" <%= typeof sort !== 'undefined' && (sort === 'status' || sort === 'Status') ? 'selected' : '' %>>Status</option>
+      </select>
+    </div>
+    <div class="form-group mb-0">
+      <select name="order" class="form-select">
+        <option value="asc" <%= typeof order !== 'undefined' && (order === 'asc' || order === 'Asc') ? 'selected' : '' %>>Ascending</option>
+        <option value="desc" <%= typeof order !== 'undefined' && (order === 'desc' || order === 'Desc') ? 'selected' : '' %>>Descending</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-secondary">Apply</button>
+  </form>
+</section>
+
+<section class="mb-2">
+  <button class="btn btn-primary mb-1" data-toggle="addMaterialForm" type="button">Add material</button>
+  <div id="addMaterialForm" class="toggleable card">
+    <div class="card-body">
+      <form action="/materials/add" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="chapter_id" value="<%= chapter.id %>">
+
+        <div class="form-group">
+          <label class="form-label">Title</label>
+          <input type="text" name="title" class="form-input" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select name="type" class="form-select" id="materialType">
+            <option value="pdf">PDF</option>
+            <option value="image">Image</option>
+            <option value="video">Video</option>
+            <option value="text">Text note</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="materialFileGroup">
+          <label class="form-label">File</label>
+          <input type="file" name="file" class="form-input" id="materialFile" accept=".pdf">
+        </div>
+
+        <div class="form-group" id="materialTextGroup" style="display: none;">
+          <label class="form-label">Text content</label>
+          <textarea name="text_content" class="form-textarea" id="materialText"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Submit</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="card-grid">
+    <% if (materials && materials.length > 0) { %>
+      <% materials.forEach(mat => { %>
+        <div class="material-card card">
+          <div class="preview-container text-center">
+            <% if (mat.type === 'pdf') { %>
+              <div class="file-chip">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span><%= mat.title %>.pdf</span>
+              </div>
+            <% } else if (mat.type === 'image') { %>
+              <img src="/material/<%= mat.id %>/file" alt="<%= mat.title %>" class="preview-image" style="max-height: 200px;">
+            <% } else if (mat.type === 'video') { %>
+              <div class="file-chip">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                <span>Video file</span>
+              </div>
+            <% } else if (mat.type === 'text') { %>
+              <div class="preview-text text-muted">
+                <%= mat.text_content && mat.text_content.length > 150 ? mat.text_content.substring(0, 150) + '...' : mat.text_content %>
+              </div>
+            <% } %>
+          </div>
+          <div class="card-body">
+            <h3><a href="/material/<%= mat.id %>" class="material-title"><%= mat.title %></a></h3>
+            <p class="text-muted text-sm"><%= mat.upload_date %></p>
+
+            <div class="mt-1 flex gap-1 flex-wrap">
+              <span class="status-badge status-<%= mat.status %>">
+                <%= mat.status === 'not_opened' ? 'Not opened' : (mat.status === 'learning' ? 'Learning' : 'Completed') %>
+              </span>
+              <% if (mat.status === 'completed' && mat.revisionStatus) { %>
+                <span class="revision-badge revision-<%= mat.revisionStatus === 'need_revision' ? 'need' : (mat.revisionStatus === 'due' ? 'due' : 'recent') %>">
+                  <%= mat.revisionStatus === 'need_revision' ? 'Need revision' : (mat.revisionStatus === 'due' ? 'Due' : 'Recently revised') %>
+                </span>
+              <% } %>
+            </div>
+          </div>
+          <div class="card-footer">
+            <form action="/material/<%= mat.id %>/delete" method="POST">
+              <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this material?')">Delete</button>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    <% } else { %>
+      <p class="text-muted">No materials yet. Add your first study material.</p>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

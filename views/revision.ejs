@@ -1,0 +1,91 @@
+<%- include('partials/header', { pageTitle: 'Revision Dashboard' }) %>
+
+<div class="page-header mb-2">
+  <h1 class="page-title">Revision dashboard</h1>
+</div>
+
+<section class="settings-section mb-2">
+  <div class="stats-grid">
+    <div class="stat-card stat-card-neutral">
+      <h3>Total completed</h3>
+      <p><%= typeof stats !== 'undefined' ? stats.totalCompleted : 0 %></p>
+    </div>
+    <div class="stat-card stat-card-need">
+      <h3 class="revision-need">Need revision</h3>
+      <p><%= typeof stats !== 'undefined' ? stats.needRevisionCount : 0 %></p>
+    </div>
+    <div class="stat-card stat-card-due">
+      <h3 class="revision-due">Due for revision</h3>
+      <p><%= typeof stats !== 'undefined' ? stats.dueCount : 0 %></p>
+    </div>
+    <div class="stat-card stat-card-recent">
+      <h3 class="revision-recent">Recently revised</h3>
+      <p><%= typeof stats !== 'undefined' ? stats.recentlyRevisedCount : 0 %></p>
+    </div>
+  </div>
+  <p class="mt-1 text-muted">Current revision interval: <%= typeof intervalDays !== 'undefined' ? intervalDays : 0 %> days</p>
+</section>
+
+<section class="mb-2">
+  <div class="filter-tabs flex gap-1 mb-2">
+    <button class="filter-tab active" data-filter="all" type="button">All</button>
+    <button class="filter-tab" data-filter="need_revision" type="button">Need revision</button>
+    <button class="filter-tab" data-filter="due" type="button">Due</button>
+    <button class="filter-tab" data-filter="recently_revised" type="button">Recently revised</button>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>Materials to revise</h2>
+    </div>
+    <div class="card-body">
+      <% if (typeof materials !== 'undefined' && materials && materials.length > 0) { %>
+        <div class="overflow-auto table-responsive">
+          <table style="width: 100%; text-align: left; border-collapse: collapse;">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--border);">
+                <th class="p-1">Title</th>
+                <th class="p-1">Chapter</th>
+                <th class="p-1">Last revised</th>
+                <th class="p-1">Count</th>
+                <th class="p-1">Status</th>
+                <th class="p-1">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% materials.forEach(mat => { %>
+                <%
+                  let revClass = 'need';
+                  let revLabel = 'Need Revision';
+                  if (mat.revisionStatus === 'due') { revClass = 'due'; revLabel = 'Due'; }
+                  else if (mat.revisionStatus === 'recently_revised') { revClass = 'recent'; revLabel = 'Recently Revised'; }
+                %>
+                <tr class="revision-item" data-status="<%= mat.revisionStatus %>" style="border-bottom: 1px solid var(--border);">
+                  <td class="p-1"><a href="/material/<%= mat.id %>"><%= mat.title %></a></td>
+                  <td class="p-1"><a href="/chapters/<%= mat.chapter_id %>"><%= mat.chapter_name %></a></td>
+                  <td class="p-1"><%= mat.last_revised_at || 'Never' %></td>
+                  <td class="p-1"><%= mat.revision_count %></td>
+                  <td class="p-1">
+                    <span class="revision-badge revision-<%= revClass %>">
+                      <%= revLabel %>
+                    </span>
+                  </td>
+                  <td class="p-1">
+                    <form action="/material/<%= mat.id %>/revise" method="POST">
+                      <input type="hidden" name="redirect_url" value="/revision">
+                      <button type="submit" class="btn btn-sm btn-primary">Revise</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <p class="text-muted">No completed materials to revise.</p>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>
