@@ -88,6 +88,37 @@
   </div>
 </section>
 
+<script>
+const materialType = document.getElementById("materialType");
+const materialFile = document.getElementById("materialFile");
+const materialFileGroup = document.getElementById("materialFileGroup");
+
+materialType.addEventListener("change", function () {
+  switch (this.value) {
+    case "pdf":
+      materialFile.accept = ".pdf,application/pdf";
+      materialFileGroup.style.display = "";
+      break;
+
+    case "image":
+      materialFile.accept = "image/*";
+      materialFileGroup.style.display = "";
+      break;
+
+    case "video":
+      materialFile.accept = "video/*";
+      materialFileGroup.style.display = "";
+      break;
+
+    case "text":
+      // Hide file input for text notes
+      materialFile.value = "";
+      materialFileGroup.style.display = "none";
+      break;
+  }
+});
+</script>
+
 <section>
   <div class="card-grid">
     <% if (materials && materials.length > 0) { %>
