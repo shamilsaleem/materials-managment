@@ -14,7 +14,7 @@
       var root = document.documentElement;
       var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       root.setAttribute('data-theme', next);
-      try { localStorage.setItem('theme', next); } catch (e) {}
+      try { localStorage.setItem('theme', next); } catch (e) { }
       syncThemeControl();
     });
   }
@@ -39,7 +39,7 @@
     });
   });
 
-  /* Button ripple (material press feedback) ------------------------------ */
+  /* Button ripple (material press feedback) ------------------------------ 
   document.querySelectorAll('.btn').forEach(function (btn) {
     btn.addEventListener('click', function (e) {
       var rect = btn.getBoundingClientRect();
@@ -52,7 +52,7 @@
       btn.appendChild(ripple);
       window.setTimeout(function () { ripple.remove(); }, 500);
     });
-  });
+  }); */
 
   /* Chapter page: material type toggles file vs. text fields -------------- */
   var materialType = document.getElementById('materialType');
@@ -107,3 +107,13 @@
     if (nextBtn) nextBtn.addEventListener('click', function () { goToMonth(year, month + 1); });
   }
 })();
+
+document.getElementById('goToDate').addEventListener('submit', function (e) {
+  e.preventDefault();
+
+  const date = document.getElementById('dateInput').value;
+
+  if (date) {
+    window.location.href = `/newspaper/${date}`;
+  }
+});

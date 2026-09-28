@@ -33,7 +33,7 @@
       <div class="card-header flex flex-between flex-wrap gap-1">
         <h2>PDF viewer</h2>
         <div class="flex gap-1">
-          <a href="/newspaper/<%= date %>/file" class="btn btn-sm btn-primary" download>Download</a>
+          <a href="/newspaper/<%= date %>/file" class="btn btn-sm btn-primary">View fullscreen</a>
           <button class="btn btn-sm btn-secondary" data-toggle="replaceNewspaperForm" type="button">Replace</button>
           <form action="/newspaper/<%= date %>/delete" method="POST">
             <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this newspaper?')">Delete</button>
